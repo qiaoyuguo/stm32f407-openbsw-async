@@ -1,0 +1,13 @@
+startup --output_user_root=.build/bazel
+build --symlink_prefix=.build/
+build --platforms=//board/f407:platform
+build --@openbsw//libs/3rdparty/etl:etl_profile=@openbsw//libs/3rdparty/etl:no_profile
+build --@openbsw//libs/bsp/bspInterrupts:bsp_interrupts_impl=//board/f407:interrupts
+build --@openbsw//libs/3rdparty/freeRtos:freertos_port=@openbsw//platforms/stm32/3rdparty/freertos_cm4_sysTick:freertos_cm4_sys_tick_port_headers
+build --@openbsw//libs/3rdparty/freeRtos:freertos_port_impl=@openbsw//platforms/stm32/3rdparty/freertos_cm4_sysTick:freertos_cm4_sys_tick
+build --@openbsw//libs/3rdparty/freeRtos:freertos_os_hooks=//board/f407:os_hooks
+build --@openbsw//libs/bsw/asyncFreeRtos:freertos_core_configuration=//board/f407:freertos_config
+build --@openbsw//libs/bsw/asyncFreeRtos:async_core_configuration=//board/f407:async_config
+build --@openbsw//libs/bsw/async:async_binding=//board/f407:async_binding
+build --@openbsw//libs/bsw/async:async_platform=@openbsw//libs/bsw/asyncFreeRtos:async_freertos
+build --@openbsw//libs/bsw/async:async_rtos_impl=@openbsw//libs/bsw/asyncFreeRtos:async_freertos_impl

@@ -1,0 +1,56 @@
+load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
+load("@rules_cc//cc:cc_test.bzl", "cc_test")
+
+cc_binary(
+    name = "firmware.elf",
+    srcs = [
+        "display.cpp",
+        "display.h",
+        "gpio.h",
+        "interaction.h",
+        "main.cpp",
+        "messages.cpp",
+        "messages.h",
+        "text_buffer.h",
+        "touch.cpp",
+        "touch.h",
+        "uart.cpp",
+        "uart.h",
+        "uart_buffers.h",
+    ],
+    additional_linker_inputs = ["//board/f407:stm32f407.ld"],
+    linkopts = [
+        "-nostartfiles",
+        "-Wl,-T,$(location //board/f407:stm32f407.ld)",
+    ],
+    deps = [
+        "//board/f407:async_binding",
+        "//board/f407:board",
+        "@openbsw//libs/bsw/async",
+        "@openbsw//libs/bsw/asyncFreeRtos:async_freertos_impl",
+    ],
+)
+
+cc_test(
+    name = "interaction_test",
+    size = "small",
+    srcs = ["interaction.h", "interaction_test.cpp"],
+    target_compatible_with = select({
+        "@platforms//os:none": ["@platforms//:incompatible"],
+        "//conditions:default": [],
+    }),
+)
+
+cc_test(
+    name = "uart_buffers_test",
+    size = "small",
+    srcs = [
+        "uart_buffers.h",
+        "uart_buffers_test.cpp",
+    ],
+    target_compatible_with = select({
+        "@platforms//os:none": ["@platforms//:incompatible"],
+        "//conditions:default": [],
+    }),
+    deps = ["@openbsw//libs/3rdparty/etl"],
+)

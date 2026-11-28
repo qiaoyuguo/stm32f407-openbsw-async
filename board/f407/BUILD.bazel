@@ -1,0 +1,54 @@
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
+
+package(default_visibility = ["//visibility:public"])
+
+platform(
+    name = "platform",
+    constraint_values = [
+        "@platforms//cpu:armv7e-m",
+        "@platforms//os:none",
+    ],
+)
+
+cc_library(
+    name = "interrupts",
+    hdrs = ["include/interrupts/suspendResumeAllInterrupts.h"],
+    strip_include_prefix = "include",
+)
+
+cc_library(
+    name = "async_config",
+    hdrs = ["include/async/Config.h"],
+    strip_include_prefix = "include",
+)
+
+cc_library(
+    name = "freertos_config",
+    hdrs = ["include/os/FreeRtosPlatformConfig.h"],
+    strip_include_prefix = "include",
+)
+
+cc_library(
+    name = "async_binding",
+    hdrs = ["include/async/AsyncBinding.h"],
+    strip_include_prefix = "include",
+    deps = [
+        ":async_config",
+        "@openbsw//libs/bsw/asyncFreeRtos:async_freertos",
+    ],
+)
+
+cc_library(
+    name = "os_hooks",
+    srcs = ["os_hooks.cpp"],
+    deps = ["@openbsw//libs/3rdparty/freeRtos:freertos_headers"],
+)
+
+cc_library(
+    name = "board",
+    srcs = ["board.c", "startup.c"],
+    hdrs = ["board.h"],
+    alwayslink = True,
+)
+
+exports_files(["stm32f407.ld"])
